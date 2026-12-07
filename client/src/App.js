@@ -21,6 +21,7 @@ import AdminBookings from "./Pages/AdminBookings";
 import AdminPayments from "./Pages/AdminPayments";
 import AdminTrains from "./Pages/AdminTrains";
 import AdminStations from "./Pages/AdminStations";
+import ForgotPassword from "./Pages/ForgotPassword";
 
 function App() {
   return (
@@ -47,6 +48,7 @@ function App() {
         <Route path="/admin/payments" element={<AdminPayments />} />
         <Route path="/admin/trains" element={<AdminTrains />} />
         <Route path="/admin/stations" element={<AdminStations />} />
+        <Route path="/forgot-password" element={<ForgotPassword/>} />
       </Routes>
     </BrowserRouter>
   );
