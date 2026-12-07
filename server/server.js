@@ -8,6 +8,7 @@ const hpp = require("hpp");
 const mongoSanitize = require("express-mongo-sanitize");
 
 const connectDB = require("./config/db");
+const { isYoupiConfigured } = require("./config/youpi");
 const { globalLimiter } = require("./middleware/rateLimiter");
 
 const app = express();
@@ -42,7 +43,17 @@ app.use(cors({
     },
     credentials: true
 }));
-app.use(express.json({ limit: "100kb" }));
+app.use(express.json({
+    limit: "100kb",
+    verify(req, res, buffer) {
+        if ([
+            "/api/payments/webhook",
+            "/api/payments/youpi/webhook"
+        ].includes((req.originalUrl || "").split("?")[0])) {
+            req.rawBody = Buffer.from(buffer);
+        }
+    }
+}));
 app.use(cookieParser());
 app.use((req, res, next) => {
     if (req.body) mongoSanitize.sanitize(req.body);
@@ -85,6 +96,18 @@ app.use("/api/chatbot", chatbotRoutes);
 app.use("/api/admin/payments", require("./routes/adminPaymentRoutes"));
 app.use("/api/admin/stations", require("./routes/adminStationRoutes"));
 app.use("/api/users", require("./routes/userProfileRoutes"));
+app.use("/api/auth", require("./routes/forgotPasswordRoutes"));
+
+console.log(
+    "Razorpay Gateway:",
+    process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET
+        ? "Configured"
+        : "Not configured"
+);
+console.log(
+    "YouPI Gateway:",
+    isYoupiConfigured ? "Configured" : "Not configured"
+);
 
 app.get("/", (req, res) => {
     res.send("Train API Running");
