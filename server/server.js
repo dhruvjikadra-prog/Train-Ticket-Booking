@@ -8,7 +8,7 @@ const hpp = require("hpp");
 const mongoSanitize = require("express-mongo-sanitize");
 
 const connectDB = require("./config/db");
-const { isYoupiConfigured } = require("./config/youpi");
+
 const { globalLimiter } = require("./middleware/rateLimiter");
 
 const app = express();
@@ -98,16 +98,6 @@ app.use("/api/admin/stations", require("./routes/adminStationRoutes"));
 app.use("/api/users", require("./routes/userProfileRoutes"));
 app.use("/api/auth", require("./routes/forgotPasswordRoutes"));
 
-console.log(
-    "Razorpay Gateway:",
-    process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET
-        ? "Configured"
-        : "Not configured"
-);
-console.log(
-    "YouPI Gateway:",
-    isYoupiConfigured ? "Configured" : "Not configured"
-);
 
 app.get("/", (req, res) => {
     res.send("Train API Running");
