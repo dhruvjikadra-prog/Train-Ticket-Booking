@@ -76,6 +76,39 @@ const userSchema = new mongoose.Schema(
                 },
                 message: "You can save up to 12 passengers."
             }
+        },
+
+        // ---------- Forgot-password (OTP) fields ----------
+        // All optional: they exist only while a reset is pending and are
+        // removed after success / failure. Never mark these `required`,
+        // or sign-up and existing accounts would break.
+
+        // bcrypt hash of the 6-digit OTP
+        resetOtpHash: {
+            type: String,
+            select: false
+        },
+
+        // bcrypt hash of the NEW password, applied only after OTP is verified
+        resetPasswordHash: {
+            type: String,
+            select: false
+        },
+
+        // OTP expiry time (5 minutes after sending)
+        resetOtpExpiresAt: {
+            type: Date
+        },
+
+        // When the OTP email was last sent (60-second resend cooldown)
+        resetOtpLastSentAt: {
+            type: Date
+        },
+
+        // Wrong OTP attempts (max 5)
+        resetOtpAttempts: {
+            type: Number,
+            default: 0
         }
     },
     {
